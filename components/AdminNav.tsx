@@ -18,6 +18,7 @@ const links = [
   { href: "/historical-results", label: "Historical Results" },
   { href: "/brand-kits", label: "Brand Kits" },
   { href: "/hub-photos", label: "Hub Photos" },
+  { href: "/photo-feedback", label: "Photo Feedback" },
   { href: "/hub-news", label: "Hub News" },
   { href: "/pb-board", label: "PB Board" },
   { href: "/judges", label: "Judges" },

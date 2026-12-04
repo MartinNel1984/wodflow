@@ -46,6 +46,9 @@ export function FindMyPhotos({ type, id, eventName, total }: { type: "event" | "
   const [refining, setRefining] = useState(false);
   const [viewing, setViewing] = useState<Found | null>(null);
   const [zipping, setZipping] = useState(false);
+  const [rating, setRating] = useState<"found_all" | "missed_some" | "wrong_people" | null>(null);
+  const [note, setNote] = useState("");
+  const [feedbackSent, setFeedbackSent] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
   const galleryRef = useRef<HTMLInputElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
@@ -65,8 +68,21 @@ export function FindMyPhotos({ type, id, eventName, total }: { type: "event" | "
 
   useEffect(() => () => streamRef.current?.getTracks().forEach((t) => t.stop()), []);
 
+  async function sendFeedback() {
+    if (!rating) return;
+    setFeedbackSent(true); // optimistic: feedback is never worth blocking the athlete on
+    await fetch("/api/photos/find/feedback", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ type, id, rating, comment: note, results: photos.length }),
+    }).catch(() => {});
+  }
+
   function close() {
     stopWebcam();
+    setRating(null);
+    setNote("");
+    setFeedbackSent(false);
     selfies.forEach((s) => URL.revokeObjectURL(s.url));
     setSelfies([]);
     setConsent(false);
@@ -153,6 +169,9 @@ export function FindMyPhotos({ type, id, eventName, total }: { type: "event" | "
       setPhotos(data.photos);
       setToken(data.token);
       setVerdicts({});
+      setRating(null);
+      setNote("");
+      setFeedbackSent(false);
       setStep("results");
     } catch {
       setError("Photo search is taking a break. Please try again soon.");
@@ -410,6 +429,50 @@ export function FindMyPhotos({ type, id, eventName, total }: { type: "event" | "
                     ))}
                   </Section>
                 )}
+
+                <div className="mt-8 rounded-2xl border border-paper/15 bg-paper/5 p-4">
+                  {feedbackSent ? (
+                    <p className="text-sm text-paper/80">Thank you! Your feedback helps us make photo search better.</p>
+                  ) : (
+                    <>
+                      <p className="mb-2.5 text-sm font-semibold">How did we do?</p>
+                      <div className="flex flex-col gap-2">
+                        {(
+                          [
+                            ["found_all", "Found all my photos"],
+                            ["missed_some", "Missed some of my photos"],
+                            ["wrong_people", "Showed photos of other people"],
+                          ] as const
+                        ).map(([key, label]) => (
+                          <button
+                            key={key}
+                            type="button"
+                            onClick={() => setRating(key)}
+                            className={`rounded-xl border px-3 py-2.5 text-left text-sm font-semibold ${
+                              rating === key ? "border-accent bg-accent text-[#0a0b10]" : "border-paper/20"
+                            }`}
+                          >
+                            {label}
+                          </button>
+                        ))}
+                      </div>
+                      {rating && (
+                        <>
+                          <textarea
+                            value={note}
+                            onChange={(e) => setNote(e.target.value.slice(0, 500))}
+                            rows={2}
+                            placeholder="Anything else? (optional)"
+                            className="mt-2.5 w-full rounded-xl border border-paper/20 bg-transparent p-2.5 text-sm placeholder:text-paper/40"
+                          />
+                          <button type="button" onClick={sendFeedback} className="mt-2 w-full rounded-xl bg-accent py-2.5 text-sm font-bold text-[#0a0b10]">
+                            Send feedback
+                          </button>
+                        </>
+                      )}
+                    </>
+                  )}
+                </div>
 
                 <div className="mt-6 space-y-2.5">
                   {strong.length > 0 && (
