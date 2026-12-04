@@ -227,19 +227,19 @@ export function FindMyPhotos({ type, id, eventName, total }: { type: "event" | "
       <button
         type="button"
         onClick={() => setStep("selfie")}
-        className="flex w-full items-center gap-4 rounded-2xl bg-accent px-5 py-4 text-left text-white shadow-lg hover-lift"
+        className="flex w-full items-center gap-4 rounded-2xl border border-[#00aeef]/50 bg-gradient-to-br from-[#3552a4] to-[#2e3192] px-5 py-4 text-left text-white shadow-lg hover-lift"
       >
-        <span className="grid h-11 w-11 flex-none place-items-center rounded-full bg-black/20">
+        <span className="grid h-11 w-11 flex-none place-items-center rounded-full bg-[#00aeef] text-[#0a0b10]">
           <Camera size={22} />
         </span>
         <span>
-          <span className="block font-display text-xl uppercase tracking-wide">Find my photos</span>
+          <span className="rumble-display block text-xl uppercase tracking-wide">Find my photos</span>
           <span className="text-sm text-white/90">Take a selfie and we will search all {total.toLocaleString()} photos</span>
         </span>
       </button>
 
       {step !== "closed" && (
-        <div className="fixed inset-0 z-50 overflow-y-auto bg-ink text-paper">
+        <div className="fixed inset-0 z-50 overflow-y-auto bg-[#14161f] text-paper">
           <div className="mx-auto max-w-md px-4 pb-24 pt-5">
             <button type="button" onClick={close} className="mb-4 text-sm font-semibold text-paper/60">
               ← Back to photos
@@ -277,7 +277,7 @@ export function FindMyPhotos({ type, id, eventName, total }: { type: "event" | "
                   <div className="mb-4 overflow-hidden rounded-2xl border border-paper/15">
                     <video ref={videoRef} autoPlay playsInline muted className="aspect-[4/3] w-full -scale-x-100 bg-black object-cover" />
                     <div className="flex gap-2 p-2">
-                      <button type="button" onClick={snap} className="flex-1 rounded-xl bg-accent py-3 font-bold text-white">
+                      <button type="button" onClick={snap} className="flex-1 rounded-xl bg-accent py-3 font-bold text-[#0a0b10]">
                         Take photo
                       </button>
                       <button type="button" onClick={stopWebcam} className="rounded-xl border border-paper/20 px-4 font-bold">
@@ -334,7 +334,7 @@ export function FindMyPhotos({ type, id, eventName, total }: { type: "event" | "
                   <input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} className="sr-only" />
                   <span
                     className={`mt-0.5 grid h-5 w-5 flex-none place-items-center rounded-md border-2 ${
-                      consent ? "border-volt bg-volt text-ink" : "border-paper/50"
+                      consent ? "border-accent bg-accent text-[#0a0b10]" : "border-paper/50"
                     }`}
                   >
                     {consent && <Check size={14} strokeWidth={3.5} />}
@@ -351,7 +351,7 @@ export function FindMyPhotos({ type, id, eventName, total }: { type: "event" | "
                   type="button"
                   disabled={!selfies.length || !consent}
                   onClick={search}
-                  className="w-full rounded-2xl bg-accent py-3.5 font-bold text-white transition-opacity disabled:opacity-35"
+                  className="w-full rounded-2xl bg-accent py-3.5 font-bold text-[#0a0b10] transition-opacity disabled:opacity-35"
                 >
                   Find my photos
                 </button>
@@ -382,7 +382,7 @@ export function FindMyPhotos({ type, id, eventName, total }: { type: "event" | "
                     "No photos found"
                   ) : (
                     <>
-                      We found <span className="text-volt">{strong.length + maybe.length}</span> photos of you
+                      We found <span className="text-accent">{strong.length + maybe.length}</span> photos of you
                     </>
                   )}
                 </h1>
@@ -417,7 +417,7 @@ export function FindMyPhotos({ type, id, eventName, total }: { type: "event" | "
                       type="button"
                       onClick={downloadAll}
                       disabled={zipping}
-                      className="w-full rounded-2xl bg-volt py-3.5 font-bold text-ink disabled:opacity-60"
+                      className="w-full rounded-2xl bg-accent py-3.5 font-bold text-[#0a0b10] disabled:opacity-60"
                     >
                       {zipping ? "Preparing your zip…" : `Download all ${strong.length} as a zip`}
                     </button>
@@ -445,7 +445,7 @@ export function FindMyPhotos({ type, id, eventName, total }: { type: "event" | "
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={viewing.image_url} alt={viewing.caption ?? ""} className="max-h-[72vh] max-w-full rounded-lg" />
               <div className="mt-4 flex gap-2.5" onClick={(e) => e.stopPropagation()}>
-                <a href={`/api/photos/${viewing.id}/download`} className="rounded-2xl bg-volt px-5 py-3 font-bold text-ink">
+                <a href={`/api/photos/${viewing.id}/download`} className="rounded-2xl bg-accent px-5 py-3 font-bold text-[#0a0b10]">
                   Download
                 </a>
                 <button type="button" onClick={() => setViewing(null)} className="rounded-2xl border border-paper/25 px-5 py-3 font-bold">
@@ -465,7 +465,7 @@ function Section({ title, count, muted, children }: { title: string; count: numb
     <section className="mt-6">
       <div className="mb-2.5 flex items-baseline justify-between">
         <h2 className="text-paper">{title}</h2>
-        <span className={`rounded-full px-2 py-1 text-[11px] uppercase tracking-wider ${muted ? "bg-paper/10 text-paper/60" : "bg-volt/15 text-volt"}`}>
+        <span className={`rounded-full px-2 py-1 text-[11px] uppercase tracking-wider ${muted ? "bg-paper/10 text-paper/60" : "bg-accent/15 text-accent"}`}>
           {count} photos
         </span>
       </div>
@@ -498,7 +498,7 @@ function Card({
         <button
           type="button"
           onClick={() => onVerdict(p, "yes")}
-          className={`flex-1 rounded-lg py-2 text-xs font-bold backdrop-blur ${v === "yes" ? "bg-volt text-ink" : "bg-white/20 text-white"}`}
+          className={`flex-1 rounded-lg py-2 text-xs font-bold backdrop-blur ${v === "yes" ? "bg-accent text-[#0a0b10]" : "bg-white/20 text-white"}`}
         >
           ✓ Me
         </button>

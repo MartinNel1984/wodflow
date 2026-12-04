@@ -708,7 +708,7 @@ body:has(.wf-home) .wf-badge {
   left: 0;
   right: 0;
   height: 46px;
-  background: linear-gradient(transparent, rgba(212, 255, 63, 0.45), transparent);
+  background: linear-gradient(transparent, rgba(0, 174, 239, 0.5), transparent);
   animation: scan-sweep 1.4s linear infinite;
 }
 @keyframes scan-sweep {
