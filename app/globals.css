@@ -699,3 +699,22 @@ button:hover, .hover-lift:hover {
 body:has(.wf-home) .wf-badge {
   display: none;
 }
+
+/* Find my photos: scanning sweep over the selfie while the search runs. */
+.scan-ring { position: relative; }
+.scan-ring::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 46px;
+  background: linear-gradient(transparent, rgba(212, 255, 63, 0.45), transparent);
+  animation: scan-sweep 1.4s linear infinite;
+}
+@keyframes scan-sweep {
+  from { top: -46px; }
+  to { top: 100%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .scan-ring::after { animation: none; }
+}

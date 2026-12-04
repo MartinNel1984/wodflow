@@ -1,9 +1,10 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { FindMyPhotos } from "@/components/FindMyPhotos";
 
 type Photo = { id: string; image_url: string; caption: string | null };
-type Group = { id: string; type: "event" | "historical"; eventName: string; dateKey: string; count: number };
+type Group = { id: string; type: "event" | "historical"; eventName: string; dateKey: string; count: number; searchable?: boolean };
 
 const PAGE_SIZE = 60;
 
@@ -59,6 +60,10 @@ export function PhotoEventPicker({ groups }: { groups: Group[] }) {
           </button>
         ))}
       </div>
+
+      {group.searchable && (
+        <FindMyPhotos key={key} type={group.type} id={group.id} eventName={group.eventName} total={group.count} />
+      )}
 
       {!photos && (
         <p className="text-paper/60 text-sm text-center py-10">Loading {group.eventName} photos…</p>

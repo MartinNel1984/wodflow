@@ -53,5 +53,27 @@ RestartSec=3
 WantedBy=multi-user.target
 UNIT
 systemctl daemon-reload && systemctl enable wodflow >/dev/null 2>&1 && systemctl restart wodflow && sleep 4 && systemctl is-active wodflow'"
+echo "==> Face index timer (Find my photos: indexes newly uploaded photos on the 3060, every 15 min)"
+ssh "$HOST" "pct exec $CT -- bash -c 'cat > /etc/systemd/system/wodflow-face-index.service <<UNIT
+[Unit]
+Description=Wodflow face index (new photos -> GPU face API -> photo_faces)
+[Service]
+Type=oneshot
+User=app
+WorkingDirectory=$APP
+EnvironmentFile=$APP/.env.production
+ExecStart=/usr/bin/node $APP/scripts/build-face-index.mjs
+TimeoutStartSec=3h
+UNIT
+cat > /etc/systemd/system/wodflow-face-index.timer <<UNIT
+[Unit]
+Description=Run the Wodflow face index every 15 minutes
+[Timer]
+OnBootSec=5min
+OnUnitInactiveSec=15min
+[Install]
+WantedBy=timers.target
+UNIT
+systemctl daemon-reload && systemctl enable --now wodflow-face-index.timer >/dev/null 2>&1 && systemctl is-active wodflow-face-index.timer'"
 echo "==> Local check"
 ssh "$HOST" "pct exec $CT -- curl -s -o /dev/null -w 'home %{http_code}\n' http://127.0.0.1:3000/"

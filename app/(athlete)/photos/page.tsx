@@ -2,6 +2,8 @@ import { createClient } from "@/lib/supabase/server";
 import { PhotoCarousel } from "@/components/PhotoCarousel";
 import { AthleteHeroLogo } from "@/components/AthleteHeroLogo";
 import { PhotoEventPicker } from "@/components/PhotoEventPicker";
+import { createServiceClient } from "@/lib/supabase/service";
+import { faceSearchAllowedFor, faceSearchEnabled } from "@/lib/faceSearch";
 
 export default async function AthletePhotosPage() {
   const supabase = await createClient();
@@ -25,6 +27,22 @@ export default async function AthletePhotosPage() {
   // this can't hit PostgREST's 1000-row cap even once the archive
   // grows well past that). The actual photos for a given event load
   // lazily, only once its tab is picked — see PhotoEventPicker.
+  // "Find my photos" only shows for an event once (nearly) all its photos are in the face index.
+  // photo_face_index is service-role only, so this count uses the service client.
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  const faceSearch = faceSearchEnabled() && faceSearchAllowedFor(user?.email);
+  const service = faceSearch ? createServiceClient() : null;
+  async function indexedCount(column: "event_id" | "historical_event_id", id: string) {
+    if (!service) return 0;
+    const { count } = await service
+      .from("hub_photos")
+      .select("id, photo_face_index!inner(photo_id)", { count: "exact", head: true })
+      .eq(column, id);
+    return count ?? 0;
+  }
+
   const groups = (
     await Promise.all([
       ...(events ?? []).map(async (e) => {
@@ -32,16 +50,25 @@ export default async function AthletePhotosPage() {
           .from("hub_photos")
           .select("id", { count: "exact", head: true })
           .eq("event_id", e.id);
-        return count ? { id: e.id, type: "event" as const, eventName: e.name, dateKey: e.start_date, count } : null;
+        if (!count) return null;
+        const indexed = await indexedCount("event_id", e.id);
+        return { id: e.id, type: "event" as const, eventName: e.name, dateKey: e.start_date, count, searchable: indexed > 0 && indexed >= count * 0.8 };
       }),
       ...(historicalEvents ?? []).map(async (e) => {
         const { count } = await supabase
           .from("hub_photos")
           .select("id", { count: "exact", head: true })
           .eq("historical_event_id", e.id);
-        return count
-          ? { id: e.id, type: "historical" as const, eventName: e.name, dateKey: e.event_date ?? "", count }
-          : null;
+        if (!count) return null;
+        const indexed = await indexedCount("historical_event_id", e.id);
+        return {
+          id: e.id,
+          type: "historical" as const,
+          eventName: e.name,
+          dateKey: e.event_date ?? "",
+          count,
+          searchable: indexed > 0 && indexed >= count * 0.8,
+        };
       }),
     ])
   )
