@@ -1,9 +1,10 @@
 # Live event checklist (Wodflow / Rumble)
 
 Run this before every live event. Keep it short; add a line whenever an event teaches us something.
-Hosting: app = Optimus CT114 (`wodflow.service`, 4 workers via cluster.js), DB = CT106, tunnel `wodflow-web` (2 connectors).
+Hosting: app = Optimus CT114 (`wodflow.service`, workers via cluster.js: 2 between events, 4 for events), DB = CT106, tunnel `wodflow-web` (2 connectors).
 
 ## 1 week before
+- [ ] EVENT MODE ON: set `WEB_WORKERS=4` in CT114 `/opt/wodflow/.env.production`, `systemctl restart wodflow`, check 4 `next-server` processes. Do this before the load rehearsal.
 - [ ] Look at `/var/log/wodflow-mem.log` on CT114 (`ssh optimus 'pct exec 114 -- tail -50 /var/log/wodflow-mem.log'`). Memory should be flat or a sawtooth, never climbing for days.
 - [ ] Optimus host: updates and reboot done and settled (never reboot within 3 days of the event). Host RAM available > 30 GB.
 - [ ] Backups ran last night (Wodflow DB backup, offsite copy). Do one restore check if the last drill is over a month old.
@@ -25,9 +26,11 @@ Hosting: app = Optimus CT114 (`wodflow.service`, 4 workers via cluster.js), DB =
 - [ ] If something breaks: do not fix live unless scoring is blocked. Note it and fix after.
 
 ## After
+- [ ] EVENT MODE OFF: set `WEB_WORKERS=2`, restart wodflow.
 - [ ] Remove the freeze, restore the Sunday restart, restore any switched-off items.
 - [ ] Write down what went wrong or was slow, and add it to this list.
 
 ## Known settings (change here if you change them live)
+- `WEB_WORKERS=2` (non-event mode since 2026-12-08). Event mode = 4. Deploys keep this setting.
 - CT114: 12 GB RAM, 4 cores. Node heap cap `--max-old-space-size=768` per worker (`/etc/systemd/system/wodflow.service.d/memory.conf`). Consider 1536 if workers ever hit the cap under real load.
 - Weekly restart Sunday 04:00 (`/etc/cron.d/wodflow-weekly-restart`).
