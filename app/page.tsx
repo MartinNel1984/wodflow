@@ -5,7 +5,7 @@ import { PhotoCarousel } from "@/components/PhotoCarousel";
 
 export const metadata: Metadata = {
   title: "Rumble Series | Against The Grain Fitness",
-  description: "Yeeeah! Get Some! The Big One, Oct 2-4 2026 — leaderboard, heats, news and more from the Rumble Series.",
+  description: "Yeeeah! Get Some! Leaderboard, heats, news and more from the Rumble Series.",
 };
 
 // Otherwise Next prerenders this once at build time and never again —
@@ -45,6 +45,9 @@ function formatDateRange(start: string, end: string | null): string {
 
 export default async function RumbleHubPage() {
   const { event, divisions, heatsVisible, resultsVisible, milestones, news, photos } = await getRumbleHubData();
+  // Once the event's last day has passed (SA time) it is no longer "next".
+  const today = new Date().toLocaleDateString("en-CA", { timeZone: "Africa/Johannesburg" });
+  const eventOver = !!event && (event.end_date ?? event.start_date) < today;
 
   return (
     <main className="rumble-page">
@@ -64,7 +67,8 @@ export default async function RumbleHubPage() {
           />
         </picture>
         <p className="rumble-tagline">Yeeeah! Get Some!</p>
-        {event && (
+        {eventOver && <p className="rumble-dates">2027 dates coming soon</p>}
+        {event && !eventOver && (
           <p className="rumble-dates">
             Next event: Rumble &ldquo;The Big One&rdquo;
             <br />
